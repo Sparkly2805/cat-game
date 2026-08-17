@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cat Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #dcecf4;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: monospace;
+}
+
+/* =========================
+   GAME
+========================= */
+
+#game {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    height: 420px;
+    overflow: hidden;
+
+    background: #dcecf4;
+
+    image-rendering: pixelated;
+
+    transition:
+        background 3s linear;
+}
+
+/* =========================
+   SKY
+========================= */
+
+#sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* CLOUDS */
+
+.cloud {
+    position: absolute;
+    width: 70px;
+    height: 18px;
+    background: #ffffff;
+    opacity: 0.8;
+}
+
+.cloud::before,
+.cloud::after {
+    content: "";
+    position: absolute;
+    background: #ffffff;
+}
+
+.cloud::before {
+    width: 25px;
+    height: 25px;
+    left: 10px;
+    top: -12px;
+}
+
+.cloud::after {
+    width: 32px;
+    height: 30px;
+    right: 8px;
+    top: -16px;
+}
+
+.cloud1 {
+    top: 70px;
+    left: 13%;
+}
+
+.cloud2 {
+    top: 135px;
+    left: 65%;
+    transform: scale(0.7);
+}
+
+.cloud3 {
+    top: 50px;
+    left: 42%;
+    transform: scale(0.5);
+}
+
+/* NIGHT MOON */
+
+#moon {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    right: 110px;
+    top: 55px;
+
+    background: #fff3bd;
+
+    box-shadow:
+        8px 0 0 #1e2945;
+
+    opacity: 0;
+
+    transition: opacity 3s linear;
+}
+
+/* STARS */
+
+.star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fff4c7;
+    opacity: 0;
+    transition: opacity 3s linear;
+}
+
+.star1 {
+    top: 50px;
+    left: 20%;
+}
+
+.star2 {
+    top: 90px;
+    left: 35%;
+}
+
+.star3 {
+    top: 45px;
+    left: 55%;
+}
+
+.star4 {
+    top: 120px;
+    left: 78%;
+}
+
+.star5 {
+    top: 70px;
+    left: 88%;
+}
+
+.star6 {
+    top: 155px;
+    left: 48%;
+}
+
+/* =========================
+   HILLS
+========================= */
+
+.hill {
+    position: absolute;
+    bottom: 52px;
+    width: 350px;
+    height: 110px;
+
+    background: #c9dfe1;
+
+    clip-path: polygon(
+        0 100%,
+        30% 45%,
+        50% 65%,
+        72% 20%,
+        100% 100%
+    );
+
+    transition: background 3s linear;
+}
+
+.hill1 {
+    left: -60px;
+}
+
+.hill2 {
+    right: -60px;
+    transform: scaleX(-1);
+}
+
+/* =========================
+   SCORE
+========================= */
+
+#score {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+
+    color: #55545c;
+    font-size: 18px;
+    letter-spacing: 2px;
+
+    z-index: 20;
+}
+
+/* =========================
+   CAT
+========================= */
+
+#cat {
+    position: absolute;
+
+    left: 100px;
+    bottom: 55px;
+
+    width: 48px;
+    height: 48px;
+
+    z-index: 10;
+
+    image-rendering: pixelated;
+}
+
+/* CAT BODY */
+
+.cat-body {
+    position: absolute;
+
+    left: 9px;
+    bottom: 6px;
+
+    width: 29px;
+    height: 27px;
+
+    background: #6d6875;
+}
+
+/* HEAD */
+
+.cat-head {
+    position: absolute;
+
+    left: 7px;
+    top: 2px;
+
+    width: 34px;
+    height: 30px;
+
+    background: #6d6875;
+}
+
+/* EARS */
+
+.cat-ear-left,
+.cat-ear-right {
+    position: absolute;
+
+    top: -8px;
+
+    width: 12px;
+    height: 12px;
+
+    background: #6d6875;
+
+    transform: rotate(45deg);
+}
+
+.cat-ear-left {
+    left: 3px;
+}
+
+.cat-ear-right {
+    right: 3px;
+}
+
+/* FACE */
+
+.cat-eye {
+    position: absolute;
+
+    top: 12px;
+
+    width: 4px;
+    height: 4px;
+
+    background: #292733;
+}
+
+.cat-eye.left {
+    left: 8px;
+}
+
+.cat-eye.right {
+    right: 8px;
+}
+
+/* LEGS */
+
+.cat-leg {
+    position: absolute;
+
+    bottom: 0;
+
+    width: 7px;
+    height: 12px;
+
+    background: #6d6875;
+}
+
+.cat-leg.left {
+    left: 12px;
+}
+
+.cat-leg.right {
+    right: 12px;
+}
+
+/* TAIL */
+
+.cat-tail {
+    position: absolute;
+
+    right: -8px;
+    bottom: 16px;
+
+    width: 17px;
+    height: 8px;
+
+    border-top: 6px solid #6d6875;
+    border-right: 6px solid #6d6875;
+}
+
+/* =========================
+   GROUND
+========================= */
+
+#ground {
+    position: absolute;
+
+    left: 0;
+    bottom: 50px;
+
+    width: 100%;
+    height: 3px;
+
+    background: #68666d;
+
+    transition: background 3s linear;
+}
+
+/* LITTLE GROUND PIXELS */
+
+.groundPixel {
+    position: absolute;
+
+    bottom: 42px;
+
+    width: 12px;
+    height: 2px;
+
+    background: #99959d;
+}
+
+/* =========================
+   BOX OBSTACLE
+========================= */
+
+.box {
+    position: absolute;
+
+    bottom: 53px;
+
+    width: 48px;
+    height: 48px;
+
+    background: #b98561;
+
+    border: 4px solid #76533f;
+
+    z-index: 8;
+
+    image-rendering: pixelated;
+}
+
+/* BOX PIXEL DETAILS */
+
+.box::before {
+    content: "";
+
+    position: absolute;
+
+    left: 19px;
+    top: -4px;
+
+    width: 4px;
+    height: 48px;
+
+    background: #d5a47e;
+}
+
+.box::after {
+    content: "";
+
+    position: absolute;
+
+    top: 19px;
+    left: -4px;
+
+    width: 48px;
+    height: 4px;
+
+    background: #9d6b50;
+}
+
+/* =========================
+   START SCREEN
+========================= */
+
+#startScreen,
+#gameOver {
+    position: absolute;
+
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-direction: column;
+
+    z-index: 50;
+
+    color: #55545c;
+}
+
+#gameOver {
+    display: none;
+}
+
+#startScreen h1,
+#gameOver h1 {
+    margin: 0 0 12px;
+
+    font-size: 34px;
+
+    letter-spacing: 4px;
+}
+
+#startScreen p,
+#gameOver p {
+    margin: 4px;
+
+    font-size: 15px;
+}
+
+button {
+    margin-top: 14px;
+
+    padding: 9px 18px;
+
+    border: 2px solid #68666d;
+
+    background: #f4e9dc;
+
+    color: #55545c;
+
+    font-family: monospace;
+
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ead8c7;
+}
+
+/* =========================
+   NIGHT COLORS
+========================= */
+
+.night #ground {
+    background: #d6d3c8;
+}
+
+.night .groundPixel {
+    background: #777789;
+}
+
+.night .hill {
+    background: #303953;
+}
+
+.night .cloud {
+    background: #5c6277;
+}
+
+.night .cloud::before,
+.night .cloud::after {
+    background: #5c6277;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 600px) {
+
+    #game {
+        height: 360px;
+    }
+
+    #cat {
+        left: 55px;
+    }
+
+    #score {
+        right: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <!-- SKY -->
+
+    <div id="sky">
+
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+
+        <div id="moon"></div>
+
+        <div class="star star1"></div>
+        <div class="star star2"></div>
+        <div class="star star3"></div>
+        <div class="star star4"></div>
+        <div class="star star5"></div>
+        <div class="star star6"></div>
+
+    </div>
+
+    <!-- HILLS -->
+
+    <div class="hill hill1"></div>
+    <div class="hill hill2"></div>
+
+    <!-- SCORE -->
+
+    <div id="score">
+        00000
+    </div>
+
+    <!-- CAT -->
+
+    <div id="cat">
+
+        <div class="cat-head">
+
+            <div class="cat-ear-left"></div>
+            <div class="cat-ear-right"></div>
+
+            <div class="cat-eye left"></div>
+            <div class="cat-eye right"></div>
+
+        </div>
+
+        <div class="cat-body"></div>
+
+        <div class="cat-leg left"></div>
+        <div class="cat-leg right"></div>
+
+        <div class="cat-tail"></div>
+
+    </div>
+
+    <!-- GROUND -->
+
+    <div id="ground"></div>
+
+    <!-- START -->
+
+    <div id="startScreen">
+
+        <h1>CAT</h1>
+
+        <p>PRESS SPACE TO START</p>
+
+    </div>
+
+    <!-- GAME OVER -->
+
+    <div id="gameOver">
+
+        <h1>GAME OVER</h1>
+
+        <p id="finalScore">
+            SCORE: 00000
+        </p>
+
+        <button id="restart">
+            RESTART
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+const cat = document.getElementById("cat");
+
+const scoreDisplay =
+    document.getElementById("score");
+
+const startScreen =
+    document.getElementById("startScreen");
+
+const gameOverScreen =
+    document.getElementById("gameOver");
+
+const finalScore =
+    document.getElementById("finalScore");
+
+const restart =
+    document.getElementById("restart");
+
+const moon =
+    document.getElementById("moon");
+
+const stars =
+    document.querySelectorAll(".star");
+
+let running = false;
+let gameOver = false;
+
+let score = 0;
+
+let catY = 0;
+let velocity = 0;
+
+let gravity = 0.75;
+let jumpPower = 13;
+
+let speed = 6;
+
+let obstacles = [];
+
+let obstacleTimer = 0;
+let nextObstacle = 1200;
+
+let lastTime = 0;
+
+
+/* =========================
+   START GAME
+========================= */
+
+function startGame() {
+
+    running = true;
+    gameOver = false;
+
+    score = 0;
+
+    speed = 6;
+
+    catY = 0;
+    velocity = 0;
+
+    obstacleTimer = 0;
+
+    nextObstacle = 1200;
+
+    lastTime = performance.now();
+
+    startScreen.style.display = "none";
+
+    gameOverScreen.style.display = "none";
+
+    obstacles.forEach(box => box.remove());
+
+    obstacles = [];
+
+    game.classList.remove("night");
+
+    moon.style.opacity = "0";
+
+    stars.forEach(star => {
+        star.style.opacity = "0";
+    });
+
+    requestAnimationFrame(loop);
+}
+
+
+/* =========================
+   JUMP
+========================= */
+
+function jump() {
+
+    if (!running) {
+
+        if (gameOver) {
+            startGame();
+        } else {
+            startGame();
+        }
+
+        return;
+    }
+
+    if (catY === 0) {
+
+        velocity = jumpPower;
+
+    }
+}
+
+
+/* =========================
+   CREATE BOX
+========================= */
+
+function createBox() {
+
+    const box =
+        document.createElement("div");
+
+    box.className = "box";
+
+    game.appendChild(box);
+
+    box.x =
+        game.clientWidth + 60;
+
+    obstacles.push(box);
+}
+
+
+/* =========================
+   COLLISION
+========================= */
+
+function collision(a, b) {
+
+    const A =
+        a.getBoundingClientRect();
+
+    const B =
+        b.getBoundingClientRect();
+
+    const padding = 7;
+
+    return (
+
+        A.left + padding <
+        B.right - padding
+
+        &&
+
+        A.right - padding >
+        B.left + padding
+
+        &&
+
+        A.top + padding <
+        B.bottom - padding
+
+        &&
+
+        A.bottom - padding >
+        B.top + padding
+
+    );
+}
+
+
+/* =========================
+   GAME OVER
+========================= */
+
+function endGame() {
+
+    running = false;
+    gameOver = true;
+
+    finalScore.textContent =
+        "SCORE: " +
+        Math.floor(score)
+            .toString()
+            .padStart(5, "0");
+
+    gameOverScreen.style.display = "flex";
+}
+
+
+/* =========================
+   DAY / NIGHT
+========================= */
+
+function updateSky() {
+
+    /*
+        0 - 2000:
+        pastel day
+
+        2000 - 4000:
+        sunset
+
+        4000+:
+        night
+    */
+
+    const phase = score;
+
+    if (phase < 2000) {
+
+        game.style.background =
+            "#dcecf4";
+
+        moon.style.opacity = "0";
+
+        stars.forEach(star => {
+            star.style.opacity = "0";
+        });
+
+    }
+
+    else if (phase < 4000) {
+
+        game.style.background =
+            "#e8c7c1";
+
+        moon.style.opacity = "0";
+
+        stars.forEach(star => {
+            star.style.opacity = "0";
+        });
+
+    }
+
+    else {
+
+        game.style.background =
+            "#1e2945";
+
+        moon.style.opacity = "1";
+
+        stars.forEach(star => {
+            star.style.opacity = "1";
+        });
+
+        game.classList.add("night");
+    }
+}
+
+
+/* =========================
+   MAIN LOOP
+========================= */
+
+function loop(time) {
+
+    if (!running) return;
+
+    const delta =
+        time - lastTime;
+
+    lastTime = time;
+
+    /*
+        SCORE
+    */
+
+    score += delta * 0.01;
+
+    scoreDisplay.textContent =
+        Math.floor(score)
+            .toString()
+            .padStart(5, "0");
+
+
+    /*
+        SKY
+    */
+
+    updateSky();
+
+
+    /*
+        CAT PHYSICS
+    */
+
+    velocity -= gravity;
+
+    catY += velocity;
+
+    if (catY < 0) {
+
+        catY = 0;
+        velocity = 0;
+    }
+
+    cat.style.transform =
+        `translateY(${-catY}px)`;
+
+
+    /*
+        CREATE BOXES
+    */
+
+    obstacleTimer += delta;
+
+    if (obstacleTimer > nextObstacle) {
+
+        createBox();
+
+        obstacleTimer = 0;
+
+        nextObstacle =
+            900 + Math.random() * 1000;
+    }
+
+
+    /*
+        MOVE BOXES
+    */
+
+    for (
+        let i = obstacles.length - 1;
+        i >= 0;
+        i--
+    ) {
+
+        const box =
+            obstacles[i];
+
+        box.x -= speed;
+
+        box.style.left =
+            box.x + "px";
+
+
+        /*
+            COLLISION
+        */
+
+        if (collision(cat, box)) {
+
+            endGame();
+
+            return;
+        }
+
+
+        /*
+            DELETE OFFSCREEN BOXES
+        */
+
+        if (box.x < -100) {
+
+            box.remove();
+
+            obstacles.splice(i, 1);
+        }
+    }
+
+
+    /*
+        DIFFICULTY
+    */
+
+    speed +=
+        delta * 0.00012;
+
+
+    requestAnimationFrame(loop);
+}
+
+
+/* =========================
+   CONTROLS
+========================= */
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if (event.code === "Space") {
+
+            event.preventDefault();
+
+            jump();
+        }
+    }
+);
+
+
+/*
+    CLICK / TAP
+*/
+
+game.addEventListener(
+    "mousedown",
+    event => {
+
+        if (
+            event.target.tagName !== "BUTTON"
+        ) {
+
+            jump();
+        }
+    }
+);
+
+
+/*
+    RESTART BUTTON
+*/
+
+restart.addEventListener(
+    "click",
+    event => {
+
+        event.stopPropagation();
+
+        startGame();
+    }
+);
+
+</script>
+
+</body>
+</html>
